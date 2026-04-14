@@ -1,0 +1,242 @@
+{
+  "metadata": {
+    "name": "diagram_graphics_dictionary",
+    "version": "2026-03-31",
+    "description": "面向电气原理图解析任务的图形化组件定义数据字典,统一收纳模块、线号、位置标记、功能标记、符号前缀、接线表达、页码标注,用于提示词增强、视觉识别约束、结构化抽取和后续图谱拼接。"
+  },
+  "prefix_symbols": [
+    {
+      "symbol": "-CN1",
+      "meaning": "Connector",
+      "description": "指代电气连接器(接插件),用于实现线束间或模块间的物理连接与信号传输。",
+      "extraction_hint": "识别图中位于线路节点、模块边界或线束末端的文本标签,特征为以连字符“-”开头,后接“CN”字母及数字编号(例如-CN32)。" 
+    },
+    {
+      "symbol": "-X1",
+      "meaning": "Terminal",
+      "description": "指代电气连接器(插头/插座),是电路图中用于标识线束间或模块间物理连接接口的标准代号。",
+      "extraction_hint": "识别图中位于矩形模块边界或线路端点处,以连字符“-”开头、后接字母“X”及数字编号(如-X1、-X2)的文本标签,常与引脚编号配合使用。"
+    },
+    {
+      "symbol": "-PL",
+      "meaning": "Plug",
+      "description": "指代电气插头(Plug),是连接器系统中的插入部分,通常位于线缆末端,用于插入对应的插座以实现电路的物理连接和信号传输。",
+      "extraction_hint": "识别图中位于线路终端或模块接口处,以连字符“-”开头、后接字母“PL”及数字编号(如-PL1、-PL2)的文本标签,图中通常伴随“PLUG”字样及线缆颜色(如RD/WH)标识。"
+    },
+    {
+      "symbol": "-SK",
+      "meaning": "Shield",
+      "description": "指代屏蔽连接或屏蔽夹,用于标识电缆屏蔽层(如CAN总线、传感器信号线的金属编织层)的接地或接壳连接点,以减少电磁干扰。",
+      "extraction_hint": "识别图中位于线缆屏蔽符号(网状或横切线)末端、连接器入口处或模块外壳接地点附近,以连字符“-”开头、后接小写或大写字母“sk”的文本标签。"
+    },
+    {
+      "symbol": "-DX",
+      "meaning": "Data_Connector",
+      "description": "指代数据连接器或数字信号接口。它通常用于标识设备(如充电机、BMS)与车辆控制系统之间进行数据交换(如CAN总线通信)、数字信号传输或诊断功能的专用接插件,区别于主电源连接器。",
+      "extraction_hint": "识别图中位于智能控制模块(如充电机、BMS)边缘,连接细线缆(通信线或信号线)的接口标签,特征为以连字符“-”开头,后接大写字母“DX”及数字编号(如-DX1、-DX2)。"
+    },
+    {
+      "symbol": "-DY",
+      "meaning": "Power_Connector",
+      "description": "指代电源连接器,专门用于设备与电源母线之间的物理连接,传输设备工作所需的主电源(如110V直流电源),与传输信号的数据连接器(-DX)相区分。",
+      "extraction_hint": "识别图中连接电源线(如标注“110V+”、“110V-”)的模块接口位置,特征为以连字符“-”开头,后接大写字母“DY”及数字编号(如-DY1)的文本标签。。"
+    },
+    {
+      "symbol": "-E",
+      "meaning": "electronic_device",
+      "description": "指代具有独立功能的电子装置或控制单元，用于标识系统中的核心功能性模块（如PACU控制主机、IDU显示器等），区别于连接器、端子等辅助部件，代表包含电子电路的实体设备。",
+      "extraction_hint": "识别图中代表主要功能设备的方框、模块边框或内部标识，特征为以连字符“-”开头，后接大写字母“E”及数字编号（如-E301），通常与设备的功能名称（如“LCD端部显示器”）相对应。"
+    },
+    {
+      "symbol": "-H",
+      "meaning": "Indicator",
+      "description": "指代信号器件或指示装置。用于标识具有显示、报警或状态指示功能的电气元件。在本图中，它特指用于展示“弓/网检”视频或图像的显示终端（如“4C高清悬挂组件”），区别于核心控制主机（-E）。",
+      "extraction_hint": "识别图中与显示、监视或视觉输出相关的模块（如悬挂式显示器），特征为以连字符“-”开头，后接大写字母“H”及数字编号（如-H101），通常位于线路的终端或作为独立的输出模块方框。"
+    },
+    {
+      "symbol": "-M",
+      "meaning": "Motor",
+      "description": "指代电动机或执行器。用于标识将电能转换为机械能的设备，如冷却风扇电机、泵或压缩机。在电气柜或电子设备图中，通常指代用于散热的风扇电机，与电子控制单元（-E）形成对应。",
+      "extraction_hint": "识别图中带有旋转箭头符号、风扇符号或代表机械动力输出的元件，特征为以连字符“-”开头，后接大写字母“M”及数字编号（如-M101），通常连接有电源线（如DC110V）。"
+    },
+    {
+      "symbol": "-P",
+      "meaning": "Switch",
+      "description": "指代按钮或开关，用于标识控制面板上用于手动输入控制指令（如广播控制、模式选择）的操作器件。",
+      "extraction_hint": "识别图中代表手动操作的开关或按钮符号，特征为连字符“-”开头，后接大写字母“P”及数字编号。"
+    }
+  ],
+  "line_styles": [
+    {
+      "symbol": "BK",
+      "meaning": "wire_color",
+      "description": "黑色导线颜色缩写。其他导线颜色,BN(棕色/Brown)、WH(白色/White)、RD(红色/Red)、BL(蓝色/Blue)、GN(绿色/Green)、YL(黄色/Yellow)、GY(灰色/Grey)等",
+      "extraction_hint": "可以忽略，不需要保存"
+    },
+    {
+      "symbol": "B1.5",
+      "meaning": "wire_spec",
+      "description": "B代表导线的绝缘层标准或类型,1.5代表导线的截面积规格(单位为平方毫米)。",
+      "extraction_hint": "可以忽略，不需要保存"
+    },
+    {
+      "symbol": "虚线",
+      "meaning": "line_style",
+      "description": "纵向长虚线表示跨车厢接线的逻辑关系,横向短虚线也可表示开关同步或异步动作关系。",
+      "extraction_hint": "当虚线连接车厢编号、触点联动对象或控制关系时,不要直接识别为普通 wire_id。"
+    }
+  ],
+  "wire_number_rules": {
+    "primary_key_role": "wire_id 是跨页连接与实体对齐的主键,应优先作为连接网络标识保存。",
+    "reference_pattern": "^\\d{1,3}(?:\\s?\\d{1,3}){0,2}\\s?\\d{1,3}\\.\\d{2}$",
+    "recognition_definition": "每条线上通常有一个接线编号。线号可能因为 OCR 或视觉识别出现空格、小数点或字符误差,需要先归一化再用于跨页拼接。",
+    "extraction_hint": "遇到异常空格时先归一化；若当前页只出现单端接线,应保留为跨页候选,不要强行补全另一端。",
+    "normalization_rules": [
+      {
+        "name": "remove_internal_spaces",
+        "example_before": "950984 .01",
+        "example_after": "950984.01",
+        "purpose": "消除 OCR 在整数部分与小数点之间引入的多余空格。"
+      },
+      {
+        "name": "insert_decimal_if_missing",
+        "example_before": "95098401",
+        "example_after": "950984.01",
+        "purpose": "当模型遗漏小数点但位数明显符合线号模式时,补回标准线号格式。"
+      },
+      {
+        "name": "keep_original_when_uncertain",
+        "example_before": "95O984.01",
+        "example_after": "95O984.01",
+        "purpose": "当字符存在字母与数字混淆且无法可靠纠正时,保留原文并降低置信度。"
+      }
+    ]
+  },
+  "marking_and_reference_patterns": [
+    {
+      "symbol": "=11/17.4",
+      "meaning": "numbering",
+      "description": "接线编号或图纸引用编号。",
+      "extraction_hint": "优先作为页面索引、区域索引或逻辑引用处理,不与普通 wire_id 混淆。"
+    },
+    {
+      "symbol": "+206.06",
+      "meaning": "location_marking",
+      "description": "位置编号。",
+      "extraction_hint": "优先写入 location_code 或位置类字段。"
+    },
+    {
+      "symbol": "=11-Q203 / =91-X111.02 / =21-S101",
+      "meaning": "function_marking",
+      "description": "功能编号或功能区下的组件引用。",
+      "extraction_hint": "优先写入 function_area_code、component_id 或相关引用字段。"
+    },
+    {
+      "symbol": "210354.02",
+      "meaning": "wire_marking",
+      "description": "线号。",
+      "extraction_hint": "优先作为 wire_id 处理,并参与跨页连接对齐。"
+    }
+  ],
+  "module_patterns": [
+    {
+      "symbol": "固定设备",
+      "meaning": "component_pattern",
+      "description": "常见识别模式为位置编号 + 功能编号 + 文字说明。",
+      "extraction_hint": "尽量合并为同一个 Component 实体,不要拆散成多个无关字段。"
+    },
+    {
+      "symbol": "DI / DX",
+      "meaning": "module_pattern",
+      "description": "DI 通常表示数字量输入；DX 可能表示输入,也可能表示输出。",
+      "extraction_hint": "必须结合模块上下文、信号方向和周边标识判断,不要固定解释 DX。"
+    }
+  ],
+  "small_component_symbols": [
+    {
+      "symbol": "反写 E",
+      "meaning": "small_component",
+      "description": "按钮。",
+      "extraction_hint": "遇到反写 E 形符号时优先识别为按钮类元件。"
+    },
+    {
+      "symbol": "左侧阶梯状符号",
+      "meaning": "small_component",
+      "description": "旋钮。三种状态可用 2 位二进制表示。",
+      "extraction_hint": "邻近的二进制值优先解释为状态而非普通编号。"
+    },
+    {
+      "symbol": "继电器",
+      "meaning": "small_component",
+      "description": "常见识别模式为位置编号 + 功能编号 + 文字说明 + 触点编号。",
+      "extraction_hint": "应尽量把触点和继电器主体关联起来,避免把触点孤立成普通文本。"
+    }
+  ],
+  "wiring_structures": [
+    {
+      "symbol": "端子排",
+      "meaning": "wiring_expression",
+      "description": "表示当前节点的接线导通,A/B/C/D 可表示现场布线位置,最多接 4 条线。",
+      "extraction_hint": "超过 4 条线时可能通过短接片连接两个端子排,并出现 X 组或 Y 组。"
+    },
+    {
+      "symbol": "插头 A / B",
+      "meaning": "wiring_expression",
+      "description": "A 表示公插头端子,B 表示母插头端子。",
+      "extraction_hint": "尽量保留公母属性,并在端子或连接器实体中体现 gender。"
+    },
+    {
+      "symbol": "回环电路",
+      "meaning": "wiring_expression",
+      "description": "8 节车厢对称设计中用于保证线路闭合的表示方法。",
+      "extraction_hint": "图谱构建时应重点关注闭环关系,不要仅按当前页局部连接理解。"
+    }
+  ],
+  "special_definitions": [
+    {
+      "symbol": "PE",
+      "meaning": "special_definition",
+      "description": "屏蔽层或接地相关标识。",
+      "extraction_hint": "需要区分屏蔽、接地与普通导线连接,不要默认等同于普通 wire_id。"
+    },
+    {
+      "symbol": "TP 车",
+      "meaning": "special_definition",
+      "description": "拖车,无电机或牵引功能。",
+      "extraction_hint": "不要套用带牵引动力车厢的语义解释。"
+    },
+    {
+      "symbol": "气路控制设备",
+      "meaning": "special_definition",
+      "description": "依赖压缩空气产生能量,而不是电力。",
+      "extraction_hint": "允许归类为气动或气路控制设备,而非纯电气执行器。"
+    }
+  ],
+  "page_footer_interpretation": {
+    "applies_to": "所有非封面 PDF 页面右下角的页脚信息",
+    "location": "页面右下角标题栏",
+    "function_area_title": {
+      "description": "页脚中的大标题表示当前页面所属功能区的大标题,对应功能区代码的定义名称。",
+      "example": {
+        "function_area_code": "=21",
+        "title": "受电弓、主断控制"
+      }
+    },
+    "function_area_subtitle": {
+      "description": "页脚中的小标题表示当前功能区内部当前页的小标题或子主题,通常对应该功能区内的某一页内容。",
+      "example": {
+        "page_in_function_area": "第 02 页",
+        "subtitle": "升弓指令 降弓指令"
+      }
+    },
+    "function_area_total_pages": {
+      "description": "页脚中的“共 XX 页”表示当前功能区代码下共有多少页,而不是整个 PDF 的总页数。",
+      "example": {
+        "function_area_code": "=21",
+        "total_pages": 24,
+        "interpretation": "功能区 =21 共包含 24 页,也可理解为该功能区下共有 24 个页级主题或小标题。"
+      }
+    },
+    "extraction_hint": "识别页脚时,应把大标题、小标题、当前页序号和功能区总页数视为页面上下文元数据,优先用于 document_context、功能区定位和后续跨页理解,不要误识别为普通注释。"
+  }
+}
